@@ -1,0 +1,22 @@
+# Root-App für die PROD-Umgebung – identisch auf prod-1 UND prod-2.
+# Einmal auf jedem prod-Cluster anlegen:
+#   oc login <prod-1-cluster>   (danach dasselbe auf prod-2)
+#   oc apply -f root-apps/prod.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-root
+  namespace: svc-430
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kenancakir/devspaces-test.git
+    targetRevision: main
+    path: apps/prod          # ← einziger Unterschied zu test.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: svc-430
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

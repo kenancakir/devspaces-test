@@ -1,0 +1,27 @@
+# Leitplanke: Die Dev-Spaces-Apps dürfen nur aus diesem Repo lesen
+# und nur in den Namespace devspaces deployen.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: devspaces
+  namespace: team-aap-gitops
+spec:
+  description: Dev Spaces – alles im Namespace devspaces
+  sourceRepos:
+    - https://github.com/kenancakir/devspaces-test.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: devspaces
+  # Keine cluster-weiten Ressourcen (CRDs, ClusterRoles, ...) erlaubt
+  clusterResourceWhitelist: []
+  syncWindows:
+    # user-config startet beim Ändern alle laufenden Workspaces neu.
+    # Deshalb tagsüber (Mo–Fr 07–18 Uhr) kein automatischer Sync,
+    # manuell auf "Sync" klicken geht aber weiterhin.
+    - kind: deny
+      schedule: "0 7 * * 1-5"
+      duration: 11h
+      timeZone: Europe/Berlin
+      applications:
+        - devspaces-user-config
+      manualSync: true

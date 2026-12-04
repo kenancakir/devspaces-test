@@ -1,0 +1,23 @@
+# TEST-Umgebung: Neue Änderungen ZUERST hier eintragen.
+# Nach erfolgreichem Test die Änderung nach ../../base/ übernehmen und hier
+# wieder entfernen -> dann geht sie auch auf prod.
+#
+#
+# Beispiel 1 – Update erst auf dieser Umgebung testen (neuer Image-Tag):
+# images:
+#   - name: registry.redhat.io/devspaces/openvsx-rhel9
+#     newTag: "3.29"
+#
+# Beispiel 2 – eigene Extension-Liste nur für diese Umgebung:
+#   Datei extensions.txt in diesen Ordner legen und einkommentieren:
+# configMapGenerator:
+#   - name: openvsx-extensions
+#     behavior: merge
+#     files:
+#       - extensions.txt
+# generatorOptions:
+#   disableNameSuffixHash: true
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

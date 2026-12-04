@@ -1,0 +1,26 @@
+# Subscription des Dev-Spaces-Operators.
+#
+# NICHT neu ausdenken, sondern die bestehende Subscription aus dem Cluster
+# übernehmen, damit Argo CD sie ohne Änderung "adoptiert":
+#   oc get subscription -n devspaces -o yaml
+# Davon nur metadata.name, metadata.namespace und spec übernehmen
+# (kein status, uid, resourceVersion, ...). Die Werte unten sind Beispiele.
+#
+# Installiert wird der Operator vom OpenShift-Team (OperatorGroup etc.).
+# Diese Datei steuert nur: welcher Kanal, und ob Updates freigegeben werden müssen.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: devspaces
+  annotations:
+    # Argo CD löscht die Subscription NIE – auch nicht, wenn diese Datei
+    # verschwindet oder die Application gelöscht wird.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  channel: stable
+  # Manual: Jedes Update erzeugt einen InstallPlan, den ihr pro Cluster
+  # in der Konsole freigebt -> Cluster für Cluster updaten.
+  installPlanApproval: Manual
+  name: devspaces
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace

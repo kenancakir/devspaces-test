@@ -1,0 +1,19 @@
+# Subscription des Dev-Spaces-Operators (Update-Kanal + Freigabe)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-operator
+  namespace: team-aap-gitops
+spec:
+  project: devspaces
+  source:
+    repoURL: https://git.example.com/team-aap/gitops-devspaces.git
+    targetRevision: main
+    path: operator/overlays/test
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devspaces
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

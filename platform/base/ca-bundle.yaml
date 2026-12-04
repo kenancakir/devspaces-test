@@ -1,0 +1,15 @@
+# Firmen-CA, damit Dev Spaces und die Workspaces interne Git-Server,
+# Registries usw. mit eigenen Zertifikaten vertrauen.
+# Zertifikate sind öffentlich -> dürfen ins Git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: custom-ca-certificates
+  labels:
+    app.kubernetes.io/part-of: che.eclipse.org
+    app.kubernetes.io/component: ca-bundle
+data:
+  firmen-root-ca.pem: |
+    -----BEGIN CERTIFICATE-----
+    PLATZHALTER - hier euer Root-CA-Zertifikat einfügen
+    -----END CERTIFICATE-----

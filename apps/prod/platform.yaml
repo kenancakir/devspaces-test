@@ -1,0 +1,26 @@
+# CheCluster + CA-Bundle
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-platform
+  namespace: team-aap-gitops
+spec:
+  project: devspaces
+  source:
+    repoURL: https://github.com/kenancakir/devspaces-test.git
+    targetRevision: main
+    path: platform/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devspaces
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  # Falls Argo CD dauerhaft "OutOfSync" zeigt, weil der Operator Felder im
+  # CheCluster ergänzt: die betroffenen Felder hier ignorieren, z. B.
+  # ignoreDifferences:
+  #   - group: org.eclipse.che
+  #     kind: CheCluster
+  #     jsonPointers:
+  #       - /spec/components

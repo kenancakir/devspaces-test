@@ -1,0 +1,16 @@
+# PROD-Umgebung (gilt für prod-1 UND prod-2): normalerweise leer.
+# Nur für dauerhafte Abweichungen von base/, die auf test NICHT gelten sollen.
+#
+# Beispiel: neuen Update-Kanal erst auf dieser Umgebung testen:
+# patches:
+#   - target:
+#       kind: Subscription
+#       name: devspaces
+#     patch: |
+#       - op: replace
+#         path: /spec/channel
+#         value: <neuer-kanal>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

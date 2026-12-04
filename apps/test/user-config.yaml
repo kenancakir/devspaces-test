@@ -1,0 +1,21 @@
+# Einstellungen, die Dev Spaces in alle User-Workspaces verteilt
+# (settings.xml, .npmrc, ...). Änderungen starten laufende Workspaces neu
+# -> Sync-Window im AppProject.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-user-config
+  namespace: team-aap-gitops
+spec:
+  project: devspaces
+  source:
+    repoURL: https://git.example.com/team-aap/gitops-devspaces.git
+    targetRevision: main
+    path: user-config/overlays/test
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devspaces
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

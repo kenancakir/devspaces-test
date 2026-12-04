@@ -1,0 +1,22 @@
+# Root-App für die TEST-Umgebung.
+# Einmal auf dem test-Cluster anlegen:
+#   oc login <test-cluster>
+#   oc apply -f root-apps/test.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-root
+  namespace: team-aap-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/team-aap/gitops-devspaces.git
+    targetRevision: main
+    path: apps/test          # ← einziger Unterschied zu prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team-aap-gitops
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

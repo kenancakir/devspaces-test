@@ -1,0 +1,107 @@
+# PostgreSQL für Open VSX (aus dem Original-Template übernommen).
+# Hinweis: Das Passwort setzt das Image nur beim allerersten Start. Später im
+# Secret ändern reicht nicht – dann auch in der Datenbank ändern.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openvsx-postgres-pvc
+  annotations:
+    # Argo CD löscht die Datenbank-Daten nie automatisch
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openvsx-postgresql
+  labels:
+    app: openvsx-postgresql
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/instance: openvsx-postgresql
+spec:
+  replicas: 1
+  # RWO-Volume: alten Pod erst stoppen, dann neuen starten
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      deployment: openvsx-postgresql
+  template:
+    metadata:
+      labels:
+        app: openvsx
+        deployment: openvsx-postgresql
+        app.kubernetes.io/name: openvsx
+        app.kubernetes.io/instance: openvsx
+        app.kubernetes.io/component: postgresql
+    spec:
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: openvsx-postgres-pvc
+      containers:
+        - name: postgresql
+          image: image-registry.openshift-image-registry.svc:5000/openshift/postgresql:15-el8
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRESQL_DATABASE
+              value: openvsx
+            - name: POSTGRESQL_USER
+              value: openvsx
+            - name: POSTGRESQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openvsx-db
+                  key: password
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/pgsql/data
+          ports:
+            - containerPort: 5432
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "openvsx"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "openvsx"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openvsx-postgresql
+  labels:
+    app: openvsx-postgresql
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/instance: openvsx-postgresql
+spec:
+  ports:
+    - name: "5432"
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
+  selector:
+    deployment: openvsx-postgresql

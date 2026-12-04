@@ -1,0 +1,10 @@
+# PROD-Umgebung (gilt für prod-1 UND prod-2): normalerweise leer.
+# Nur für dauerhafte Abweichungen von base/, die auf test NICHT gelten sollen.
+#
+# Beispiel: zusätzliche Datei nur auf dieser Umgebung in alle Workspaces geben:
+#   Datei (z. B. extra-config.yaml) in diesen Ordner legen und unten ergänzen.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  # - extra-config.yaml

@@ -1,0 +1,17 @@
+# TEST-Umgebung: Neue Änderungen ZUERST hier eintragen.
+# Nach erfolgreichem Test die Änderung nach ../../base/ übernehmen und hier
+# wieder entfernen -> dann geht sie auch auf prod.
+#
+# Beispiel: neuen Update-Kanal erst auf dieser Umgebung testen:
+# patches:
+#   - target:
+#       kind: Subscription
+#       name: devspaces
+#     patch: |
+#       - op: replace
+#         path: /spec/channel
+#         value: <neuer-kanal>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

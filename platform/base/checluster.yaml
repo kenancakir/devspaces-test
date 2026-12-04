@@ -1,0 +1,32 @@
+# Gemeinsame Dev-Spaces-Konfiguration für alle Cluster.
+# Die Dev-Spaces-VERSION steht hier nicht drin – die kommt vom Operator.
+apiVersion: org.eclipse.che/v2
+kind: CheCluster
+metadata:
+  name: devspaces
+spec:
+  devEnvironments:
+    # Wie viele Workspaces darf ein User gleichzeitig laufen lassen / insgesamt haben
+    maxNumberOfRunningWorkspacesPerUser: 1
+    maxNumberOfWorkspacesPerUser: 5
+    # Workspace nach 30 Minuten Inaktivität stoppen
+    secondsOfInactivityBeforeIdling: 1800
+    # Namensschema der User-Namespaces
+    defaultNamespace:
+      template: <username>-devspaces
+    # Ein PVC pro User, das sich alle seine Workspaces teilen
+    storage:
+      pvcStrategy: per-user
+  components:
+    pluginRegistry:
+      # Jeder Cluster hat seine eigene Open-VSX-Registry, ebenfalls im
+      # Namespace devspaces. Cluster-interne Service-URL -> auf allen
+      # Clustern gleich, kein Weg über die Route nötig (so auch in der
+      # Red-Hat-Doku für den rein internen Betrieb beschrieben).
+      openVSXURL: http://openvsx-server.devspaces.svc:8080
+    # Ab Dev Spaces 3.32 baut der Operator bei NEUEN Installationen
+    # standardmäßig eine eigene Registry auf – im selben Namespace. Läuft die
+    # bei euch, UNBEDINGT abschalten: sonst laufen zwei Registries parallel,
+    # und Ressourcen-Namen wie openvsx-server können kollidieren.
+    # openVSXRegistry:
+    #   enable: false

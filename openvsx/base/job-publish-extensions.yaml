@@ -1,0 +1,46 @@
+# Veröffentlicht alle Extensions aus extensions.txt, die noch fehlen.
+# Läuft nach jedem Sync (PostSync) – also automatisch, sobald du die Liste
+# in Git änderst. Startet erst nach dem PAT-Job (sync-wave 1).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openvsx-publish-extensions
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: publish
+          # gleiches Image wie der Server – enthält ovsx und wget
+          image: registry.redhat.io/devspaces/openvsx-rhel9:3.28
+          command: ["/bin/bash", "/config/publish.sh"]
+          env:
+            - name: OVSX_REGISTRY_URL
+              value: http://openvsx-server:8080/openvsx/
+            - name: OVSX_PAT
+              valueFrom:
+                secretKeyRef:
+                  name: ovsx-pat
+                  key: token
+            # Falls der Cluster nur über einen Proxy ins Internet kommt:
+            # - name: HTTPS_PROXY
+            #   value: http://proxy.example.com:8080
+            # - name: NO_PROXY
+            #   value: openvsx-server,.svc,.cluster.local
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: config
+          configMap:
+            name: openvsx-extensions

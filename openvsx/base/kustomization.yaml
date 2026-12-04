@@ -1,0 +1,23 @@
+# Eigenständige Open-VSX-Registry (Weg B).
+# Basiert auf deploy/openshift/openvsx-deployment-no-es.yml aus
+# https://github.com/eclipse-openvsx/openvsx – für GitOps angepasst:
+#  - kein Namespace-Objekt (legt das OpenShift-Team an)
+#  - Passwörter/Token aus ExternalSecrets statt fest im Template
+#  - PAT-Anlage und Veröffentlichen der Extensions als Jobs statt Handarbeit
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: devspaces
+resources:
+  - secrets.yaml
+  - postgresql.yaml
+  - openvsx-server.yaml
+  - job-create-pat.yaml
+  - job-publish-extensions.yaml
+configMapGenerator:
+  # Die Liste der erlaubten Extensions – eine .vsix-URL pro Zeile
+  - name: openvsx-extensions
+    files:
+      - extensions.txt
+      - publish.sh
+generatorOptions:
+  disableNameSuffixHash: true

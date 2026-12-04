@@ -1,0 +1,19 @@
+# Eigene Open-VSX-Registry (jeder Cluster hat seine eigene)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devspaces-openvsx
+  namespace: team-aap-gitops
+spec:
+  project: devspaces
+  source:
+    repoURL: https://git.example.com/team-aap/gitops-devspaces.git
+    targetRevision: main
+    path: openvsx/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devspaces
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

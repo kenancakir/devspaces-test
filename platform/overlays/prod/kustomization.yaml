@@ -1,0 +1,16 @@
+# PROD-Umgebung (gilt für prod-1 UND prod-2): normalerweise leer.
+# Nur für dauerhafte Abweichungen von base/, die auf test NICHT gelten sollen.
+#
+# Beispiel: auf dieser Umgebung 2 parallele Workspaces pro User erlauben:
+# patches:
+#   - target:
+#       kind: CheCluster
+#       name: devspaces
+#     patch: |
+#       - op: replace
+#         path: /spec/devEnvironments/maxNumberOfRunningWorkspacesPerUser
+#         value: 2
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

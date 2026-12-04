@@ -1,0 +1,14 @@
+# Erlaubte VS-Code-Extensions für Dev Spaces – eine .vsix-URL pro Zeile.
+# Neue Extension = neue Zeile + Merge-Request. Nach dem Sync veröffentlicht
+# der Job "openvsx-publish-extensions" alles, was noch fehlt.
+#
+# Format (open-vsx.org-Stil, damit der Job "schon vorhanden" erkennt):
+#   https://open-vsx.org/api/<publisher>/<name>/<version>/file/<datei>.vsix
+#   https://open-vsx.org/api/<publisher>/<name>/<plattform>/<version>/file/<datei>.vsix
+# Hat der Cluster keinen Internetzugang: URLs auf euren internen Mirror
+# (z. B. Nexus/Artifactory) umstellen – Pfadaufbau möglichst beibehalten.
+https://open-vsx.org/api/redhat/vscode-yaml/1.18.0/file/redhat.vscode-yaml-1.18.0.vsix
+https://open-vsx.org/api/redhat/vscode-xml/0.29.0/file/redhat.vscode-xml-0.29.0.vsix
+https://open-vsx.org/api/redhat/ansible/25.7.2/file/redhat.ansible-25.7.2.vsix
+https://open-vsx.org/api/redhat/java/1.43.1/file/redhat.java-1.43.1.vsix
+https://open-vsx.org/api/vscjava/vscode-java-debug/0.58.2/file/vscjava.vscode-java-debug-0.58.2.vsix

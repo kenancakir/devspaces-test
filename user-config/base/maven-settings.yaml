@@ -1,0 +1,26 @@
+# Wird von Dev Spaces in JEDEN User-Namespace kopiert (workspaces-config)
+# und in jeden Workspace unter /home/user/.m2/settings.xml gemountet.
+# Achtung: Ändern startet laufende Workspaces neu.
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: maven-settings
+  labels:
+    app.kubernetes.io/part-of: che.eclipse.org
+    app.kubernetes.io/component: workspaces-config
+    controller.devfile.io/mount-to-devworkspace: "true"
+    controller.devfile.io/watch-configmap: "true"
+  annotations:
+    controller.devfile.io/mount-path: /home/user/.m2
+    controller.devfile.io/mount-as: subpath
+data:
+  settings.xml: |
+    <settings>
+      <mirrors>
+        <mirror>
+          <id>firmen-nexus</id>
+          <mirrorOf>*</mirrorOf>
+          <url>https://nexus.example.com/repository/maven-public/</url>
+        </mirror>
+      </mirrors>
+    </settings>

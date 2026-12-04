@@ -1,0 +1,130 @@
+# Open-VSX-Server (aus dem Original-Template übernommen).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openvsx-extensions-pvc
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openvsx-server
+  labels:
+    app: openvsx-server
+    app.kubernetes.io/component: openvsx-server
+    app.kubernetes.io/instance: openvsx-server
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      deployment: openvsx-server
+  template:
+    metadata:
+      labels:
+        deployment: openvsx-server
+    spec:
+      containers:
+        - name: openvsx-server
+          # UPDATE: Tag an eure Dev-Spaces-Version anpassen (z. B. 3.28 -> 3.29)
+          image: registry.redhat.io/devspaces/openvsx-rhel9:3.28
+          imagePullPolicy: IfNotPresent
+          readinessProbe:
+            httpGet:
+              path: openvsx/api/version
+              port: 8080
+            failureThreshold: 30
+            initialDelaySeconds: 140
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: openvsx/api/version
+              port: 8080
+            failureThreshold: 30
+            initialDelaySeconds: 160
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 4Gi
+          env:
+            - name: OVSX_REGISTRY_URL
+              value: http://openvsx-server:8080/openvsx/.
+            - name: OVSX_PAT
+              valueFrom:
+                secretKeyRef:
+                  name: ovsx-pat
+                  key: token
+            # Überschreiben die Werte aus der application.yml im Image:
+            # Datenbank heißt hier openvsx-postgresql (statt "postgresql"),
+            # Passwort kommt aus dem Secret.
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://openvsx-postgresql:5432/openvsx
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openvsx-db
+                  key: password
+          volumeMounts:
+            - name: extensions-storage
+              mountPath: /tmp/extensions
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: extensions-storage
+          persistentVolumeClaim:
+            claimName: openvsx-extensions-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openvsx-server
+  labels:
+    app: openvsx-server
+    app.kubernetes.io/component: openvsx-server
+    app.kubernetes.io/instance: openvsx-server
+spec:
+  ports:
+    - name: 8080-tcp
+      port: 8080
+      targetPort: 8080
+  selector:
+    deployment: openvsx-server
+---
+# Route nur für Admins (Weboberfläche/API im Browser prüfen). Dev Spaces
+# selbst nutzt den internen Service. Hostname vergibt OpenShift automatisch.
+# Nicht gebraucht? Diesen Block löschen – dann ist die Registry nur noch
+# cluster-intern erreichbar.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: openvsx
+  labels:
+    app.kubernetes.io/instance: openvsx-server
+    app.kubernetes.io/component: openvsx-server
+spec:
+  path: /openvsx
+  to:
+    kind: Service
+    name: openvsx-server
+    weight: 100
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

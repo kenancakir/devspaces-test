@@ -1,0 +1,63 @@
+# Legt den Publish-User mit Token (PAT) in der Datenbank an.
+# Ersetzt den Handschritt "Add OpenVSX user with PAT to the DB" aus der Doku.
+# Läuft nach jedem Sync (PostSync), ist aber idempotent.
+# Die Tabellen legt der Open-VSX-Server beim ersten Start an – der Job wartet darauf.
+# Tabellen/Spalten wie in der Red-Hat-Doku (Dev Spaces 3.28); bei neueren
+# Open-VSX-Versionen gegen die Doku eurer Version prüfen.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openvsx-create-pat
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: create-pat
+          image: image-registry.openshift-image-registry.svc:5000/openshift/postgresql:15-el8
+          env:
+            - name: PGHOST
+              value: openvsx-postgresql
+            - name: PGUSER
+              value: openvsx
+            - name: PGDATABASE
+              value: openvsx
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openvsx-db
+                  key: password
+            - name: OVSX_PAT
+              valueFrom:
+                secretKeyRef:
+                  name: ovsx-pat
+                  key: token
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              until psql -tAc "select to_regclass('public.personal_access_token')" | grep -q personal_access_token; do
+                echo "Warte, bis der Open-VSX-Server die Tabellen angelegt hat ..."
+                sleep 10
+              done
+              psql -v ON_ERROR_STOP=1 -v pat="$OVSX_PAT" <<'SQL'
+              INSERT INTO user_data (id, login_name, role)
+                VALUES (1001, 'eclipse-che', 'privileged')
+                ON CONFLICT (id) DO NOTHING;
+              INSERT INTO personal_access_token
+                (id, user_data, value, active, created_timestamp, accessed_timestamp, description, notified)
+                VALUES (1001, 1001, :'pat', true, current_timestamp, current_timestamp, 'extensions publisher', false)
+                ON CONFLICT (id) DO UPDATE SET value = EXCLUDED.value, active = true;
+              SQL
+              echo "Publish-User und Token sind angelegt."
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
