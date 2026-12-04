@@ -4,7 +4,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
   name: devspaces
-  namespace: team-aap-gitops
+  namespace: svc-430
 spec:
   description: Dev Spaces – alles im Namespace devspaces
   sourceRepos:
