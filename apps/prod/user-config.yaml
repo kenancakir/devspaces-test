@@ -5,7 +5,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: devspaces-user-config
-  namespace: svc-430
+  namespace: team-aap-gitops
 spec:
   project: devspaces
   source:

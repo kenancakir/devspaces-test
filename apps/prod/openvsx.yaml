@@ -7,7 +7,7 @@ metadata:
 spec:
   project: devspaces
   source:
-    repoURL: https://git.example.com/team-aap/gitops-devspaces.git
+    repoURL: https://github.com/kenancakir/devspaces-test.git
     targetRevision: main
     path: openvsx/overlays/prod
   destination:
